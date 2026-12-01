@@ -29,17 +29,25 @@ In the tight-departure scenario, deadline-aware scheduling gave the urgent van i
 
 Both revised demo plans passed validation before simulation. In the slot 2 outage, `van-2` kept its 60,000 watt-minutes from slot 1 and received another 60,000 on the backup charger. Both vans met their targets. When `van-2` arrived in slot 2, it received 90,000 watt-minutes and missed its target by 30,000. In both cases `van-1` retained its full 180,000 watt-minutes.
 
+## Milestone 5 complete
+
+The Fastify API stores scenarios in PostgreSQL, generates an initial plan with either policy, and appends deadline-aware revisions after a charger outage or late arrival. Each revision keeps the scenario snapshot, completed assignments, plan, and simulation results. Replans require the current parent revision and preserve confirmed history. A PostgreSQL primary key allows only one concurrent append from the same parent.
+
+The integration test recorded an initial plan, a late-arrival replan, and an outage replan. The outage moved the remaining session to the backup charger and the affected van finished with 150,000 watt-minutes. Reopening the API recovered all three revisions, and validating and simulating the saved plans reproduced their stored outcomes.
+
 ## Checks run
 
-- `npm test` passed all 18 tests, including outage recovery, late arrival, successive replans, and invalid history or cutoffs.
+- `npm ci` installed the locked dependencies.
+- `TEST_DATABASE_URL=… npm test` passed all 20 tests against an isolated PostgreSQL 15.18 instance. Plain `npm test` passed 19 tests and skipped the database integration test.
 - `npm run typecheck` passed.
-- `npm run demo` reproduced the policy comparison and validated and simulated both disruption plans.
+- `npm run demo` reproduced the scheduling and replanning results.
+- The live HTTP smoke test applied `db/001_initial.sql`, started the server, created a scenario and plan, and fetched the saved revision.
 - `git diff --check` passed.
 
 ## Open issues
 
-No known milestone 4 defects. Replanning operates at slot boundaries and takes confirmed full-slot assignments as input.
+No known milestone 5 defects. The server binds to loopback, and PostgreSQL integration tests require `TEST_DATABASE_URL`.
 
 ## Next step
 
-Add the Fastify API and PostgreSQL persistence for scenarios and plan revisions. Preserve enough completed-assignment history with each revision to replan and reproduce its simulated results.
+Benchmark both policies on the same seeded depot with 80 vans and 20 chargers. Report departure targets met, energy shortfall, peak power, and replanning time.

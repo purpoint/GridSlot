@@ -26,6 +26,42 @@ Arrival order gives earlier arrivals first choice of charger in each slot, with 
 
 Call `replanCharging(updatedScenario, completedPlan, currentSlot)` at the start of a slot. Add outage slots to the affected charger's `unavailableSlots` or update the late van's `arrivalSlot`. Keep the scenario consistent with completed charging, including the original charger ratings. Supply only assignments that actually ran before `currentSlot`, since a late van may have missed an earlier assignment. The returned plan keeps those assignments and uses deadline-aware scheduling for the remaining energy from `currentSlot` onward. Validate and simulate the full returned plan against the updated scenario and its original energy targets.
 
+## Run the API
+
+Create a PostgreSQL database and set `DATABASE_URL` to its connection string. The server listens on `127.0.0.1:3000` by default. Set `PORT` to use a different port.
+
+```sh
+npm ci
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/001_initial.sql
+npm run build
+npm start
+```
+
+| Method and path | Behavior |
+| --- | --- |
+| `POST /scenarios` | Store a scenario and return `{ id, scenario }`. |
+| `GET /scenarios/:id` | Read the original scenario. |
+| `POST /scenarios/:id/revisions` | Generate the initial plan or replan from the latest revision. |
+| `GET /scenarios/:id/revisions` | List saved revisions in order. |
+| `GET /scenarios/:id/revisions/:revision` | Read a specific revision. |
+
+Send JSON using `Content-Type: application/json`. A scenario uses the `Scenario` fields from `src/scenario.ts`. The API accepts slot indices through 35,136, a 366-day horizon, and bounds charger ratings so energy delivered across that horizon fits in a safe integer.
+
+To create the initial plan, post `{"policy":"deadline-aware"}` or choose `arrival-order`. To replan, send the latest revision number, the current slot, the full list of confirmed assignments before that slot, and one disruption. For example, the following request takes `fast` out of service in slot 1.
+
+```json
+{
+  "parentRevision": 1,
+  "currentSlot": 1,
+  "completedPlan": [{ "slot": 0, "vanId": "van-1", "chargerId": "fast" }],
+  "disruption": { "type": "charger-outage", "chargerId": "fast", "unavailableSlots": [1] }
+}
+```
+
+For a late arrival, use `{"type":"late-arrival","vanId":"van-2","arrivalSlot":2}` as the disruption. Confirmations from before the parent revision's current slot carry forward exactly. Each revision stores its scenario snapshot, policy, cutoff, completed charging, validated plan, and simulation results. A stale parent returns HTTP 409, and incompatible history or disruption data returns HTTP 422.
+
+Run the PostgreSQL integration test with `TEST_DATABASE_URL="$DATABASE_URL" npm test`. The database user needs permission to create a temporary schema, which the test removes afterward. Without that variable, the database integration test is skipped.
+
 ## Milestones
 
 1. Build a deterministic TypeScript simulator and an independent schedule validator. Add a runnable example and tests for a valid plan, depot power breaches, double bookings, and charging outside a van's availability window.

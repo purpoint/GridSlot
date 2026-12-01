@@ -3,6 +3,8 @@ import type { ChargingPlan, Scenario } from "./scenario.js";
 import { simulateCharging } from "./simulator.js";
 import { validateChargingPlan } from "./validator.js";
 
+export class InvalidCompletedPlanError extends Error {}
+
 /** Keeps confirmed charging before currentSlot and schedules remaining demand in the updated scenario. */
 export function replanCharging(
   scenario: Scenario,
@@ -19,7 +21,7 @@ export function replanCharging(
   const violations = validateChargingPlan(scenario, completedPlan);
   if (violations.length > 0) {
     const details = violations.map(({ slot, message }) => `Slot ${slot}: ${message}`).join("\n");
-    throw new Error(`Invalid completed charging:\n${details}`);
+    throw new InvalidCompletedPlanError(`Invalid completed charging:\n${details}`);
   }
 
   const delivered = simulateCharging(scenario, completedPlan);

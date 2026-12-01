@@ -8,12 +8,18 @@
   },
   "scripts": {
     "build": "tsc",
+    "start": "node dist/src/server.js",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test dist/test/*.test.js",
     "demo": "npm run build && node dist/src/demo.js"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
+    "@types/pg": "^8.23.1",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1"
   }
 }
