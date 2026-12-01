@@ -52,6 +52,8 @@ npm start
 
 Open [the local workspace](http://127.0.0.1:3000/account) to create an account and save a depot. Scenario and revision endpoints require a session and restrict access to the owning account. Passwords use salted scrypt hashes. Signing out revokes the session, and sessions expire after seven days.
 
+To host a preview, [deploy the GridSlot blueprint on Render](https://render.com/deploy?repo=https://github.com/purpoint/GridSlot). It creates a Fastify web service and a private PostgreSQL database in Singapore and applies both SQL migrations at startup. Open the web service URL to use the dashboard and its sign-in link on the same origin. The free database expires after 30 days. [Render free plan details](https://render.com/docs/free#30-day-limit)
+
 <details>
 <summary>API routes, revision requests, and deployment</summary>
 

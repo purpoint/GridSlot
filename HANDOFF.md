@@ -81,3 +81,7 @@ All 24 tests passed with PostgreSQL, including owner isolation, sign-in, logout,
 ## Release verification
 
 A fresh copy of the candidate files passed `npm ci`, the type check, the demo, benchmarks with seeds 42 and 43, and all 24 tests with PostgreSQL. The dashboard build reproduced the committed assignments byte for byte. A real browser check on a new database schema exercised registration, saving, logout, sign-in and reload, plus policy switching, bay inspection, the outage timeline, walkthrough and mobile layout. The next deployment step for public accounts is an HTTPS host for Fastify and PostgreSQL.
+
+## Hosted workspace preparation
+
+`render.yaml` configures a free Fastify service and private PostgreSQL database. Both startup migrations ran twice against an isolated PostgreSQL instance. All 24 tests and the TypeScript check passed. The existing GitHub Pages dashboard was reachable. The next release check is to provision the blueprint in the owner's Render workspace, verify registration, saving and repeat sign-in over HTTPS, then link the verified workspace from Pages. The free database expires 30 days after provisioning.

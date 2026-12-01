@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: gridslot-workspace
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: >-
+      psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1
+      -f db/001_initial.sql -f db/002_accounts.sql && exec npm start
+    healthCheckPath: /account
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gridslot-db
+          property: connectionString
+
+databases:
+  - name: gridslot-db
+    databaseName: gridslot
+    user: gridslot
+    region: singapore
+    plan: free
+    ipAllowList: []
