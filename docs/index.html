@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GridSlot | The charging yard</title><link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="app.js"></script></head>
+<body><main>
+<header><b>▦ &nbsp;GridSlot</b><span>DEPOT SCHEMATIC &nbsp;/&nbsp; SEED 42</span><a href="https://github.com/purpoint/GridSlot">Source code ↗</a></header>
+<div class="intro"><div><h1>The charging yard</h1><p>80 vans. 20 charging bays. One 150 kW power limit.</p></div><button id="guide">Start walkthrough</button></div>
+<section id="guidePanel" hidden aria-live="polite"><div><b id="guideTitle"></b><p id="guideCopy"></p></div><button id="next">Next</button><button id="close" aria-label="Close walkthrough">×</button></section>
+<div class="controls"><label>Policy <select id="policy"><option value="arrival">Arrival order</option><option value="deadline">Deadline aware</option></select></label><label>Scenario <select id="phase"><option value="revised">Charger outage</option><option value="initial">Undisturbed</option></select></label></div>
+<section class="drawing" aria-label="Interactive depot blueprint"><div class="drawinghead"><h2>Depot plan</h2><div class="legend"><span><i class="charging"></i>Charging</span><span><i></i>Idle</span><span><i class="offline"></i>Outage</span></div></div>
+<div class="yard"><div id="north" class="bays"></div><div class="aisle">CHARGER ACCESS</div><div id="south" class="bays"></div></div>
+<div class="readout"><span id="bayDetail" aria-live="polite"></span><strong id="power"></strong></div></section>
+<div class="shift"><label for="slot">Shift timeline <b id="slotLabel"></b></label><div class="slider"><button id="prevSlot" aria-label="Previous slot">−</button><input type="range" id="slot" min="0" value="16" step="1"><button id="nextSlot" aria-label="Next slot">+</button></div><div class="events"><button data-slot="15">15 · Before outage</button><button data-slot="16">16 · Outage begins</button><button data-slot="24">24 · Chargers return</button></div></div>
+<section class="results"><div><h2>Shift results</h2><p id="takeaway"></p></div><div class="tablewrap"><table><caption>Full-shift benchmark · seed 42</caption><thead><tr><th>Policy</th><th>On time</th><th>Shortfall</th><th>Peak</th><th>Replan¹</th></tr></thead><tbody id="rows"></tbody></table><small>¹ Recorded median of 101 local replans.</small></div></section>
+<footer><span>GridSlot / Electric fleet scheduling</span><span>15-minute slots · simulated assignments</span></footer>
+</main></body></html>

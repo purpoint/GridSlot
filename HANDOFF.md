@@ -63,3 +63,11 @@ No known milestone 6 defects. Timing varies with the machine and runtime load.
 ## Next step
 
 All six milestones in the README are complete.
+
+## Interview dashboard
+
+The dashboard visualizes the seed 42 benchmark and its recorded timings. Chrome checks covered scenario and policy changes, the walkthrough, slot inspection, and a 390-pixel viewport. Run `npm run dashboard` to regenerate the offline presentation after changing the benchmark.
+
+The selected depot blueprint now shows the 20 charging bays, slot-level draw, outage and recovery, full-shift policy comparison, and a guided walkthrough. The standalone build, type check, and offline Chrome interaction checks passed, including the mobile layout. Open `dist/gridslot-dashboard.html` to present it.
+
+The GitHub Pages source is the static dashboard in `main:/docs`. After benchmark changes, run `npm run dashboard` and commit the regenerated snapshot with the source.

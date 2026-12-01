@@ -2,6 +2,10 @@
 
 A simulator for charging delivery vans before their departure deadlines while respecting the depot's power limit. It compares arrival-order and deadline-aware scheduling and replans after disruptions.
 
+## Interview dashboard
+
+Open the [live charging yard](https://purpoint.github.io/GridSlot/) or `docs/index.html` locally and select **Start walkthrough**. Inspect a bay or scrub the shift timeline to explore the seed 42 benchmark. Run `npm run dashboard` to refresh the assignments from the simulator and produce a single offline presentation file at `dist/gridslot-dashboard.html`. The timing cards show the recorded milestone 6 medians.
+
 ## Run the demo
 
 With Node.js 22 or later, run the following commands from the repository root.
