@@ -85,3 +85,11 @@ A fresh copy of the candidate files passed `npm ci`, the type check, the demo, b
 ## Hosted workspace preparation
 
 `render.yaml` configures a free Fastify service and private PostgreSQL database. Both startup migrations ran twice against an isolated PostgreSQL instance. All 24 tests and the TypeScript check passed. The existing GitHub Pages dashboard was reachable. The next release check is to provision the blueprint in the owner's Render workspace, verify registration, saving and repeat sign-in over HTTPS, then link the verified workspace from Pages. The free database expires 30 days after provisioning.
+
+## Live account workspace
+
+Render's free PostgreSQL slot was occupied, so GridSlot uses a dedicated Neon project in Singapore. The Render web service connects over TLS using its secret `DATABASE_URL`. GitHub Pages serves the public walkthrough and links to the hosted account workspace.
+
+The live browser check registered a test account, saved the 80-van benchmark depot, and signed out. Starting at the published Pages dashboard, the Sign in link opened the HTTPS workspace. Signing back in restored the same saved scenario ID. The test ended signed out. All 24 local tests passed with PostgreSQL, along with the type check and dashboard build.
+
+The free web service can take about a minute to wake after inactivity. For future releases that change authentication or persistence, repeat the sign-in and saved-scenario check from the recruiter link.
