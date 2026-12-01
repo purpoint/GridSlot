@@ -4,7 +4,7 @@ What happens when half the chargers at a van depot go offline four hours into a 
 
 **[Explore the charging yard](https://purpoint.github.io/GridSlot/)** · TypeScript · Fastify · PostgreSQL
 
-In the live demo, select **Start walkthrough** or move the timeline from slot **15** to **16**. Ten of the twenty bays go offline. Click a bay to inspect its assignment, then jump to slot **24** to see the chargers return. The public demo runs entirely in the browser. The local API adds sign-in and private saved scenarios.
+In the live demo, select **Start walkthrough** or move the timeline from slot **15** to **16**. Ten of the twenty bays go offline. Click a bay to inspect its assignment, then jump to slot **24** to see the chargers return. The public demo runs entirely in the browser. Select **Sign in** to open the hosted workspace, create an account, and save a private copy of the benchmark depot.
 
 ## What the benchmark showed
 

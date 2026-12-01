@@ -14,7 +14,7 @@ export function registerWorkspace(app: FastifyInstance) {
   for (const [route, file, mime] of files) {
     app.get(route, async (_request, reply) => {
       let content = await readFile(new URL(file, root), "utf8");
-      if (route === "/") content = content.replace('id="accountLink" hidden', 'id="accountLink" href="/account"');
+      if (route === "/") content = content.replace(/id="accountLink" href="[^"]*"/, 'id="accountLink" href="/account"');
       return reply.header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
         .header("X-Content-Type-Options", "nosniff").type(mime + "; charset=utf-8").send(content);
     });
