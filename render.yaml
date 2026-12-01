@@ -17,14 +17,4 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: DATABASE_URL
-        fromDatabase:
-          name: gridslot-db
-          property: connectionString
-
-databases:
-  - name: gridslot-db
-    databaseName: gridslot
-    user: gridslot
-    region: singapore
-    plan: free
-    ipAllowList: []
+        sync: false
