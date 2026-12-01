@@ -10,6 +10,7 @@ export function replanCharging(
   scenario: Scenario,
   completedPlan: ChargingPlan,
   currentSlot: number,
+  schedule: (scenario: Scenario, startSlot: number) => ChargingPlan = scheduleDeadlineAware,
 ): ChargingPlan {
   if (!Number.isSafeInteger(currentSlot) || currentSlot < 0) {
     throw new RangeError("Current slot must be a nonnegative integer");
@@ -33,5 +34,5 @@ export function replanCharging(
     })),
   };
 
-  return [...completedPlan, ...scheduleDeadlineAware(remainingScenario, currentSlot)];
+  return [...completedPlan, ...schedule(remainingScenario, currentSlot)];
 }

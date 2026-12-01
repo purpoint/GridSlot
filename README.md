@@ -62,6 +62,17 @@ For a late arrival, use `{"type":"late-arrival","vanId":"van-2","arrivalSlot":2}
 
 Run the PostgreSQL integration test with `TEST_DATABASE_URL="$DATABASE_URL" npm test`. The database user needs permission to create a temporary schema, which the test removes afterward. Without that variable, the database integration test is skipped.
 
+## Run the benchmark
+
+```sh
+npm run benchmark
+npm run benchmark -- 43
+```
+
+The default seed is 42. Both policies run on the same depot with 80 vans, 20 chargers, and a 150 kW cap. The benchmark measures the undisturbed plans, then takes chargers 1–10 offline for slots 16–23. Each policy replans from slot 16 using its own completed assignments.
+
+Every reported plan is validated before simulation. An on-time departure means the van reached its energy target by its departure slot. Total shortfall adds each van's unmet energy, and peak power is the highest combined charger draw in any slot of the full plan. Replanning time is the median of 101 local measurements per policy after 20 warmups. It includes checking and simulating the completed history and building the revised plan. The benchmark validates and simulates the full plan outside the timed call and runs without the API or database.
+
 ## Milestones
 
 1. Build a deterministic TypeScript simulator and an independent schedule validator. Add a runnable example and tests for a valid plan, depot power breaches, double bookings, and charging outside a van's availability window.

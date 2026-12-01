@@ -35,19 +35,31 @@ The Fastify API stores scenarios in PostgreSQL, generates an initial plan with e
 
 The integration test recorded an initial plan, a late-arrival replan, and an outage replan. The outage moved the remaining session to the backup charger and the affected van finished with 150,000 watt-minutes. Reopening the API recovered all three revisions, and validating and simulating the saved plans reproduced their stored outcomes.
 
+## Milestone 6 complete
+
+`npm run benchmark` compared both policies on the same seed 42 depot with 80 vans, 20 chargers, and a 150 kW cap. Chargers 1–10 went offline for slots 16–23. Each policy preserved its own completed charging before slot 16 and replanned the remaining work. All four reported plans passed validation before simulation.
+
+| Policy | Plan | On-time departures | Shortfall (W-min) | Peak power (W) | Median replan (ms) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Arrival order | Undisturbed | 42/80 | 37,029,000 | 146,000 | — |
+| Arrival order | After replan | 41/80 | 38,991,000 | 146,000 | 0.063 |
+| Deadline aware | Undisturbed | 38/80 | 29,997,000 | 146,000 | — |
+| Deadline aware | After replan | 38/80 | 32,322,000 | 146,000 | 0.084 |
+
+After the outage, arrival order met three more departure targets, and deadline-aware scheduling reduced the total shortfall by 111.15 kWh. The peak covers the full plan, including completed slots. Times are local medians from 101 measured replans per policy after 20 warmups on macOS arm64 with Node.js v25.2.1. They include validation and simulation of completed slots and generation of the revised plan. Validation and simulation of the full revised plan run outside the timer.
+
 ## Checks run
 
-- `npm ci` installed the locked dependencies.
-- `TEST_DATABASE_URL=… npm test` passed all 20 tests against an isolated PostgreSQL 15.18 instance. Plain `npm test` passed 19 tests and skipped the database integration test.
+- `TEST_DATABASE_URL=… npm test` passed all 24 tests against an isolated PostgreSQL 15.18 instance, including four new benchmark and replanning tests.
 - `npm run typecheck` passed.
-- `npm run demo` reproduced the scheduling and replanning results.
-- The live HTTP smoke test applied `db/001_initial.sql`, started the server, created a scenario and plan, and fetched the saved revision.
+- `npm run benchmark` produced the results above. `npm run benchmark -- 43` verified the optional seed.
+- `npm run demo` reproduced the existing scheduling and replanning results.
 - `git diff --check` passed.
 
 ## Open issues
 
-No known milestone 5 defects. The server binds to loopback, and PostgreSQL integration tests require `TEST_DATABASE_URL`.
+No known milestone 6 defects. Timing varies with the machine and runtime load.
 
 ## Next step
 
-Benchmark both policies on the same seeded depot with 80 vans and 20 chargers. Report departure targets met, energy shortfall, peak power, and replanning time.
+All six milestones in the README are complete.

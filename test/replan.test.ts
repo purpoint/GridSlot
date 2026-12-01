@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { scheduleArrivalOrder } from "../src/arrival-order.js";
 import { scheduleDeadlineAware } from "../src/deadline-aware.js";
 import { replanCharging } from "../src/replan.js";
 import type { Scenario } from "../src/scenario.js";
@@ -100,4 +101,28 @@ test("rejects invalid cutoffs and assignments that cannot count as completed cha
     () => replanCharging(depot, [{ slot: 0, vanId: "second", chargerId: "fast" }], 1),
     /Invalid completed charging/,
   );
+});
+
+test("can replan with either policy from the same confirmed history", () => {
+  const scenario: Scenario = {
+    depotPowerLimitWatts: 6_000,
+    vans: [
+      { id: "early", arrivalSlot: 0, departureSlot: 3, requiredEnergyWattMinutes: 180_000 },
+      { id: "urgent", arrivalSlot: 1, departureSlot: 2, requiredEnergyWattMinutes: 90_000 },
+    ],
+    chargers: [{ id: "fast", powerWatts: 6_000 }],
+  };
+  const completed = [{ slot: 0, vanId: "early", chargerId: "fast" }];
+
+  const arrivalRevision = replanCharging(scenario, completed, 1, scheduleArrivalOrder);
+  const deadlineRevision = replanCharging(scenario, completed, 1);
+
+  assert.deepEqual(arrivalRevision, [...completed, { slot: 1, vanId: "early", chargerId: "fast" }]);
+  assert.deepEqual(deadlineRevision, [
+    ...completed,
+    { slot: 1, vanId: "urgent", chargerId: "fast" },
+    { slot: 2, vanId: "early", chargerId: "fast" },
+  ]);
+  assert.deepEqual(validateChargingPlan(scenario, arrivalRevision), []);
+  assert.deepEqual(validateChargingPlan(scenario, deadlineRevision), []);
 });
