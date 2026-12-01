@@ -3,6 +3,7 @@ import { SLOT_MINUTES, type ChargingAssignment, type ChargingPlan, type Scenario
 export function scheduleByPriority(
   scenario: Scenario,
   comparePriority?: (first: Van, second: Van) => number,
+  startSlot = 0,
 ): ChargingPlan {
   const chargers = scenario.chargers.filter(({ powerWatts }) => powerWatts <= scenario.depotPowerLimitWatts);
   if (chargers.length === 0) {
@@ -10,18 +11,18 @@ export function scheduleByPriority(
   }
 
   const vans = scenario.vans
-    .filter((van) => van.requiredEnergyWattMinutes > 0 && van.arrivalSlot < van.departureSlot)
+    .filter((van) => van.requiredEnergyWattMinutes > 0 && Math.max(van.arrivalSlot, startSlot) < van.departureSlot)
     .sort((first, second) => first.arrivalSlot - second.arrivalSlot)
     .map((van) => ({ van, remainingWattMinutes: van.requiredEnergyWattMinutes }));
 
   const plan: ChargingAssignment[] = [];
   let active: typeof vans = [];
   let nextVan = 0;
-  let slot = vans[nextVan]?.van.arrivalSlot;
+  let slot = vans.length > 0 ? Math.max(startSlot, vans[0].van.arrivalSlot) : undefined;
 
   while (slot !== undefined) {
     const currentSlot = slot;
-    while (vans[nextVan]?.van.arrivalSlot === currentSlot) {
+    while (nextVan < vans.length && vans[nextVan].van.arrivalSlot <= currentSlot) {
       active.push(vans[nextVan]);
       nextVan++;
     }

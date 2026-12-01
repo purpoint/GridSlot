@@ -1,6 +1,6 @@
 # GridSlot
 
-A simulator for charging delivery vans before their departure deadlines while respecting the depot's power limit. It compares arrival-order and deadline-aware scheduling.
+A simulator for charging delivery vans before their departure deadlines while respecting the depot's power limit. It compares arrival-order and deadline-aware scheduling and replans after disruptions.
 
 ## Run the demo
 
@@ -13,7 +13,7 @@ npm test
 npm run typecheck
 ```
 
-The demo in `src/demo.ts` runs both policies on the same two scenarios. It validates each generated plan before simulating it, then prints energy delivered per van, departure targets met, and total energy shortfall. Edit the scenarios in that file to try different inputs.
+The demo in `src/demo.ts` runs both policies on the same two scenarios and shows replanning after a charger outage and a late arrival. It validates each generated plan before simulating it, then prints energy delivered per van, departure targets met, and total energy shortfall. Edit the scenarios in that file to try different inputs.
 
 Arrival order gives earlier arrivals first choice of charger in each slot, with ties decided by van order in the scenario. Deadline-aware scheduling gives vans with the earliest departure deadline first choice, breaking ties by arrival time and then scenario order. Both policies give each eligible van the first available charger in scenario order that fits the depot's remaining power for the slot.
 
@@ -21,6 +21,10 @@ Arrival order gives earlier arrivals first choice of charger in each slot, with 
 - Each assignment runs one charger at its rated power for the entire slot. The depot limit applies to the combined assigned power in each slot. Power is measured in integer watts and energy in integer watt-minutes. One kWh equals 60,000 watt-minutes.
 - The scenario uses unique IDs within each resource type, nonnegative integer slots, energy requirements and depot limits, and positive integer charger ratings. Scenario values and their power and energy totals must fit in JavaScript's safe integer range.
 - Call `validateChargingPlan` before passing a plan to `simulateCharging`. The validator checks whether assignments are feasible. The simulator credits all assigned energy and considers a target met when the delivered energy is at least the requirement.
+
+## Replan after a disruption
+
+Call `replanCharging(updatedScenario, completedPlan, currentSlot)` at the start of a slot. Add outage slots to the affected charger's `unavailableSlots` or update the late van's `arrivalSlot`. Keep the scenario consistent with completed charging, including the original charger ratings. Supply only assignments that actually ran before `currentSlot`, since a late van may have missed an earlier assignment. The returned plan keeps those assignments and uses deadline-aware scheduling for the remaining energy from `currentSlot` onward. Validate and simulate the full returned plan against the updated scenario and its original energy targets.
 
 ## Milestones
 
