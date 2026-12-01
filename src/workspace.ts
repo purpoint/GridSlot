@@ -9,6 +9,9 @@ export function registerWorkspace(app: FastifyInstance) {
     ["/app.js", "docs/app.js", "text/javascript"],
     ["/data.js", "docs/data.js", "text/javascript"],
     ["/account", "web/account.html", "text/html"],
+    ["/depots/:scenarioId", "web/depot.html", "text/html"],
+    ["/depot.js", "web/depot.js", "text/javascript"],
+    ["/depot.css", "web/depot.css", "text/css"],
     ["/account.js", "web/account.js", "text/javascript"],
   ];
   for (const [route, file, mime] of files) {

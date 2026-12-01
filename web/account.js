@@ -22,7 +22,7 @@ async function refresh() {
   for (const { id, scenario } of scenarios) {
     const item = document.createElement("li");
     const link = document.createElement("a");
-    link.href = "/scenarios/" + encodeURIComponent(id);
+    link.href = "/depots/" + encodeURIComponent(id);
     link.textContent = scenario.vans.length + " vans · " + scenario.chargers.length + " chargers · " + id.slice(0, 8);
     item.append(link);
     el("saved").append(item);

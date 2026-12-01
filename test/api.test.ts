@@ -95,6 +95,14 @@ test("persists scenario snapshots, charging history, and one winning revision pe
   const stored = created.json<StoredScenario>();
   assert.deepEqual(stored.scenario, depot);
   const scenarioUrl = `/scenarios/${stored.id}`;
+  const browserRequest = await app.inject({ cookies, url: scenarioUrl, headers: { accept: "text/html,application/xhtml+xml" } });
+  assert.equal(browserRequest.statusCode, 302);
+  assert.equal(browserRequest.headers.location, `/depots/${stored.id}`);
+  const dashboard = await app.inject({ url: browserRequest.headers.location });
+  assert.match(dashboard.body, /Van manifest/);
+  assert.match(dashboard.headers["content-type"] as string, /text\/html/);
+  const jsonRequest = await app.inject({ cookies, url: scenarioUrl, headers: { accept: "application/json" } });
+  assert.deepEqual(jsonRequest.json(), stored);
   const revisionsUrl = `${scenarioUrl}/revisions`;
   assert.equal(created.headers.location, scenarioUrl);
   assert.deepEqual((await app.inject({ cookies, url: revisionsUrl })).json(), []);

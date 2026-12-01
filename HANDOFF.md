@@ -93,3 +93,9 @@ Render's free PostgreSQL slot was occupied, so GridSlot uses a dedicated Neon pr
 The live browser check registered a test account, saved the 80-van benchmark depot, and signed out. Starting at the published Pages dashboard, the Sign in link opened the HTTPS workspace. Signing back in restored the same saved scenario ID. The test ended signed out. All 24 local tests passed with PostgreSQL, along with the type check and dashboard build.
 
 The free web service can take about a minute to wake after inactivity. For future releases that change authentication or persistence, repeat the sign-in and saved-scenario check from the recruiter link.
+
+## Saved depot dashboard
+
+The workspace now opens a private blueprint for each saved scenario. It reads the owner's stored vans, energy targets, charger ratings, outages, and shared power limit. The timeline starts at the earliest slot with peak fleet occupancy. Selecting a bay inspects its availability and filtering the manifest shows which vans are present. API clients can still retrieve the scenario as JSON.
+
+All 24 tests passed against isolated PostgreSQL, including the saved scenario's browser redirect and JSON response. The TypeScript, dashboard script syntax, and diff checks passed. The deployment check is to reopen an existing saved depot and exercise the timeline, bay selection, and manifest filter on the hosted service.

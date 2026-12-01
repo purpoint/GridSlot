@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GridSlot | Saved depot</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/depot.css">
+  <script defer src="/depot.js"></script>
+</head>
+<body><main>
+  <header><b>▦ &nbsp;GridSlot</b><span>DEPOT SCHEMATIC</span><a href="/account">← My workspace</a></header>
+  <div class="intro"><div><h1>Saved depot</h1><p id="reference">Loading depot…</p></div></div>
+  <div id="sheet" hidden>
+    <dl class="metrics">
+      <div><dt>Fleet</dt><dd><b id="fleet"></b> vans</dd></div>
+      <div><dt>Charging bays</dt><dd><b id="count"></b> bays</dd></div>
+      <div><dt>Depot limit</dt><dd><b id="limit"></b> kW</dd></div>
+      <div><dt>Energy requested</dt><dd><b id="energy"></b> kWh</dd></div>
+    </dl>
+    <section class="drawing" aria-label="Charger availability">
+      <div class="drawinghead"><h2>Charging bays</h2><div class="legend"><span><i></i>Available</span><span><i class="offline"></i>Outage</span></div></div>
+      <div class="yard"><div class="bays" id="north"></div><div class="aisle">CHARGER ACCESS</div><div class="bays" id="south"></div></div>
+      <div class="readout"><span id="detail" aria-live="polite"></span><strong id="available"></strong></div>
+    </section>
+    <div class="shift">
+      <label for="slot">Shift timeline <b id="slotLabel"></b></label>
+      <div class="slider"><button id="prev" aria-label="Previous slot">−</button><input id="slot" type="range" min="0" step="1"><button id="next" aria-label="Next slot">+</button></div>
+    </div>
+    <section class="drawing">
+      <div class="drawinghead"><div><h2>Van manifest</h2><p id="present"></p></div><label class="filter"><input id="inYard" type="checkbox"> In yard only</label></div>
+      <div class="tablewrap manifest" tabindex="0" aria-label="Van manifest table"><table>
+        <thead><tr><th scope="col">Van</th><th scope="col">Arrival slot</th><th scope="col">Departure slot</th><th scope="col">Energy target</th><th scope="col">At this slot</th></tr></thead>
+        <tbody id="vans"></tbody>
+      </table><p id="empty" hidden>No vans in this view.</p></div>
+    </section>
+    <footer><span>GridSlot / Saved scenario</span><span>15-minute slots · elapsed shift time</span></footer>
+  </div>
+</main></body></html>

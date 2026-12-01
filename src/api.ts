@@ -134,8 +134,14 @@ export function buildApi(pool: Pool) {
       return reply.code(201).header("location", `/scenarios/${stored.id}`).send(stored);
     });
 
-    app.get<{ Params: ScenarioParams }>("/scenarios/:scenarioId", { schema: { params: scenarioParams } }, async ({ params, accountId }, reply) => {
-      return await store.getScenario(params.scenarioId, accountId) ?? reply.code(404).send({ message: "Scenario not found" });
+    app.get<{ Params: ScenarioParams }>("/scenarios/:scenarioId", { schema: { params: scenarioParams } }, async ({ params, accountId, headers }, reply) => {
+      const stored = await store.getScenario(params.scenarioId, accountId);
+      if (!stored) return reply.code(404).send({ message: "Scenario not found" });
+      reply.header("Vary", "Accept");
+      if (headers.accept?.split(",")[0]?.trim() === "text/html") {
+        return reply.redirect(`/depots/${stored.id}`);
+      }
+      return stored;
     });
 
     app.get<{ Params: ScenarioParams }>("/scenarios/:scenarioId/revisions", {
