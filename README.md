@@ -1,6 +1,6 @@
 # GridSlot
 
-A simulator for charging delivery vans before their departure deadlines while respecting the depot's power limit. The current baseline schedules vans in arrival order.
+A simulator for charging delivery vans before their departure deadlines while respecting the depot's power limit. It compares arrival-order and deadline-aware scheduling.
 
 ## Run the demo
 
@@ -13,9 +13,9 @@ npm test
 npm run typecheck
 ```
 
-The demo in `src/demo.ts` generates a charging plan with `scheduleArrivalOrder`, validates it, and simulates it. It prints the delivered energy and departure target outcome for each van. Edit the scenario in that file to try a different input.
+The demo in `src/demo.ts` runs both policies on the same two scenarios. It validates each generated plan before simulating it, then prints energy delivered per van, departure targets met, and total energy shortfall. Edit the scenarios in that file to try different inputs.
 
-In each slot, the scheduler gives earlier arrivals first choice of charger until they meet their targets or depart. Ties follow the order of vans in the scenario. Each van takes the first available charger in scenario order that fits the depot's remaining power for the slot. A later arrival can miss its target even when it has an earlier departure.
+Arrival order gives earlier arrivals first choice of charger in each slot, with ties decided by van order in the scenario. Deadline-aware scheduling gives vans with the earliest departure deadline first choice, breaking ties by arrival time and then scenario order. Both policies give each eligible van the first available charger in scenario order that fits the depot's remaining power for the slot.
 
 - Slots are zero-based and 15 minutes long. A van can charge in its arrival slot and every slot up to its departure slot, which is excluded. A charger can declare unavailable slots.
 - Each assignment runs one charger at its rated power for the entire slot. The depot limit applies to the combined assigned power in each slot. Power is measured in integer watts and energy in integer watt-minutes. One kWh equals 60,000 watt-minutes.
