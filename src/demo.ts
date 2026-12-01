@@ -1,4 +1,5 @@
-import type { ChargingPlan, Scenario } from "./scenario.js";
+import { scheduleArrivalOrder } from "./arrival-order.js";
+import type { Scenario } from "./scenario.js";
 import { simulateCharging } from "./simulator.js";
 import { validateChargingPlan } from "./validator.js";
 
@@ -14,11 +15,7 @@ const scenario: Scenario = {
   ],
 };
 
-const plan: ChargingPlan = [
-  { slot: 0, vanId: "van-1", chargerId: "charger-1" },
-  { slot: 1, vanId: "van-1", chargerId: "charger-1" },
-  { slot: 1, vanId: "van-2", chargerId: "charger-2" },
-];
+const plan = scheduleArrivalOrder(scenario);
 
 const violations = validateChargingPlan(scenario, plan);
 if (violations.length > 0) {
