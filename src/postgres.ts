@@ -25,23 +25,28 @@ export interface PlanRevision {
 export class PostgresStore {
   constructor(private readonly pool: Pool) {}
 
-  async createScenario(scenario: Scenario): Promise<StoredScenario> {
+  async createScenario(scenario: Scenario, ownerId: string): Promise<StoredScenario> {
     const { rows } = await this.pool.query<StoredScenario>(
-      "INSERT INTO scenarios (id, scenario) VALUES ($1, $2) RETURNING id, scenario",
-      [randomUUID(), scenario],
+      "INSERT INTO scenarios (id, scenario, owner_id) VALUES ($1, $2, $3) RETURNING id, scenario",
+      [randomUUID(), scenario, ownerId],
     );
     return rows[0];
   }
 
-  async getScenario(id: string): Promise<StoredScenario | undefined> {
-    const { rows } = await this.pool.query<StoredScenario>("SELECT id, scenario FROM scenarios WHERE id = $1", [id]);
+  async listScenarios(ownerId: string): Promise<StoredScenario[]> {
+    const { rows } = await this.pool.query<StoredScenario>("SELECT id, scenario FROM scenarios WHERE owner_id = $1 ORDER BY id", [ownerId]);
+    return rows;
+  }
+
+  async getScenario(id: string, ownerId: string): Promise<StoredScenario | undefined> {
+    const { rows } = await this.pool.query<StoredScenario>("SELECT id, scenario FROM scenarios WHERE id = $1 AND owner_id = $2", [id, ownerId]);
     return rows[0];
   }
 
-  async getRevision(id: string, revision: number): Promise<PlanRevision | undefined> {
+  async getRevision(id: string, revision: number, ownerId: string): Promise<PlanRevision | undefined> {
     const { rows } = await this.pool.query<{ snapshot: PlanRevision }>(
-      "SELECT snapshot FROM plan_revisions WHERE scenario_id = $1 AND revision = $2::bigint",
-      [id, revision],
+      "SELECT snapshot FROM plan_revisions JOIN scenarios ON id = scenario_id WHERE scenario_id = $1 AND revision = $2::bigint AND owner_id = $3",
+      [id, revision, ownerId],
     );
     return rows[0]?.snapshot;
   }

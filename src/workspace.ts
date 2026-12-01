@@ -1,0 +1,22 @@
+import { readFile } from "node:fs/promises";
+import type { FastifyInstance } from "fastify";
+
+export function registerWorkspace(app: FastifyInstance) {
+  const root = new URL("../../", import.meta.url);
+  const files = [
+    ["/", "docs/index.html", "text/html"],
+    ["/style.css", "docs/style.css", "text/css"],
+    ["/app.js", "docs/app.js", "text/javascript"],
+    ["/data.js", "docs/data.js", "text/javascript"],
+    ["/account", "web/account.html", "text/html"],
+    ["/account.js", "web/account.js", "text/javascript"],
+  ];
+  for (const [route, file, mime] of files) {
+    app.get(route, async (_request, reply) => {
+      let content = await readFile(new URL(file, root), "utf8");
+      if (route === "/") content = content.replace('id="accountLink" hidden', 'id="accountLink" href="/account"');
+      return reply.header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+        .header("X-Content-Type-Options", "nosniff").type(mime + "; charset=utf-8").send(content);
+    });
+  }
+}

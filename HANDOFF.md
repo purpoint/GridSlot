@@ -71,3 +71,13 @@ The dashboard visualizes the seed 42 benchmark and its recorded timings. Chrome 
 The selected depot blueprint now shows the 20 charging bays, slot-level draw, outage and recovery, full-shift policy comparison, and a guided walkthrough. The standalone build, type check, and offline Chrome interaction checks passed, including the mobile layout. Open `dist/gridslot-dashboard.html` to present it.
 
 The GitHub Pages source is the static dashboard in `main:/docs`. After benchmark changes, run `npm run dashboard` and commit the regenerated snapshot with the source.
+
+## Account workspace
+
+Fastify serves the blueprint and account workspace on the same origin. Migration 002 adds accounts, expiring sessions, and scenario ownership. Unowned historical scenarios require explicit administrator assignment. The public benchmark remains accessible for recruiter walkthroughs.
+
+All 24 tests passed with PostgreSQL, including owner isolation, sign-in, logout, session expiration, and cross-origin rejection. The dashboard build and type check passed. The registration form was checked in the local browser. Public sign-in requires a deployed HTTPS backend and PostgreSQL database, then a link from the Pages dashboard to the account workspace.
+
+## Release verification
+
+A fresh copy of the candidate files passed `npm ci`, the type check, the demo, benchmarks with seeds 42 and 43, and all 24 tests with PostgreSQL. The dashboard build reproduced the committed assignments byte for byte. A real browser check on a new database schema exercised registration, saving, logout, sign-in and reload, plus policy switching, bay inspection, the outage timeline, walkthrough and mobile layout. The next deployment step for public accounts is an HTTPS host for Fastify and PostgreSQL.

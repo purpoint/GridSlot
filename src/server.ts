@@ -17,8 +17,8 @@ app.addHook("onClose", () => pool.end());
 pool.on("error", (error) => console.error(error));
 
 try {
-  await pool.query("SELECT 1 FROM plan_revisions LIMIT 0");
-  const address = await app.listen({ host: "127.0.0.1", port });
+  await pool.query("SELECT 1 FROM account_sessions LIMIT 0");
+  const address = await app.listen({ host: process.env.HOST ?? "127.0.0.1", port });
   console.log(`GridSlot API listening at ${address}`);
 } catch (error) {
   await app.close();

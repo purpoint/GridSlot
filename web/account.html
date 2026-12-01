@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GridSlot | Account workspace</title><link rel="stylesheet" href="/style.css"><script defer src="/data.js"></script><script defer src="/account.js"></script></head>
+<body><main><header><b>▦ GridSlot</b><span>ACCOUNT WORKSPACE</span><a href="/">Depot blueprint</a></header>
+<section class="account"><h1>My workspace</h1><p>Sign in to save depot scenarios and access your charging plans.</p>
+<form id="credentials" method="post" action="/auth/login" hidden>
+<label>Username<input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" title="Use 3–32 letters, numbers or underscores"></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+<p id="hint" hidden>Choose a username with 3–32 letters, numbers or underscores and a password of at least 15 characters.</p>
+<div><button id="submit" type="submit">Sign in</button> <button id="switch" type="button">Create an account</button></div></form>
+<div id="privatePanel" hidden><p>Signed in as <strong id="handle"></strong> · <button id="logout">Sign out</button></p>
+<h2>Saved scenarios</h2><ul id="saved"></ul><button id="save">Save the benchmark depot</button></div>
+<p id="status" role="status"></p></section></main></body></html>

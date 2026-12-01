@@ -15,3 +15,9 @@ a{color:inherit;text-underline-offset:3px}button,select,input{font:inherit}butto
 .results{border-top:2px solid var(--ink);display:grid;grid-template-columns:1fr 1.7fr;gap:26px;background:#eef4f8e8;padding:16px}.results p{line-height:1.45;margin-top:7px}.tablewrap{min-width:0;overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font:14px var(--mono)}caption{text-align:left;padding-bottom:5px}th,td{text-align:right;padding:7px;border-bottom:1px solid #a9bac8}th:first-child,td:first-child{text-align:left}th{font-size:12px}.active{background:#d6e4ef}small{display:block;margin-top:7px}footer{margin-top:17px;border-top:1px solid var(--line);padding-top:10px}
 @media(max-width:760px){.results{grid-template-columns:1fr}.intro{align-items:flex-start;flex-wrap:wrap}.bay span{display:none}.bay{height:54px}.bay b{font-size:15px}.yard{padding:14px 9px}.bays{gap:4px}.legend{gap:6px;font-size:11px}header span{display:none}.controls{gap:9px}.drawinghead,.readout{flex-wrap:wrap;gap:8px}.events{gap:8px}.events button{font-size:12px}main{width:94%;margin-top:12px}footer{flex-wrap:wrap}.results{padding:12px}.readout{font-size:12px}#guidePanel:not([hidden]){flex-wrap:wrap}#guidePanel div{flex-basis:100%}}
 [hidden]{display:none!important}
+
+.account{max-width:660px;margin:50px auto;background:#f7fafc;border:1px solid var(--line);padding:clamp(18px,4vw,40px)}
+.account h1{font-size:40px;margin:0 0 14px}.account h2{margin-top:24px}.account p{line-height:1.5}
+.account form{margin-top:22px}.account label{display:grid;gap:5px;margin-bottom:16px}
+.account input{padding:10px;border:1px solid var(--line);background:white;color:var(--ink)}
+.account #submit,.account #save{background:var(--ink);color:white}.account #status{margin-top:15px}

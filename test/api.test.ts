@@ -36,12 +36,8 @@ test("rejects malformed API requests before connecting to PostgreSQL", async (co
   });
   assert.equal(invalidNumber.statusCode, 400);
 
-  const duplicateIds = await app.inject({
-    method: "POST",
-    url: "/scenarios",
-    payload: { ...depot, vans: [depot.vans[0], depot.vans[0]] },
-  });
-  assert.equal(duplicateIds.statusCode, 422);
+  const anonymous = await app.inject({ method: "POST", url: "/scenarios", payload: depot });
+  assert.equal(anonymous.statusCode, 401);
 
   const invalidId = await app.inject({ method: "GET", url: "/scenarios/invalid-id" });
   assert.equal(invalidId.statusCode, 400);
@@ -78,18 +74,34 @@ test("persists scenario snapshots, charging history, and one winning revision pe
   const migration = await readFile(new URL("../../db/001_initial.sql", import.meta.url), "utf8");
   await pool.query(migration);
 
-  const created = await app.inject({ method: "POST", url: "/scenarios", payload: depot });
+  await pool.query(await readFile(new URL("../../db/002_accounts.sql", import.meta.url), "utf8"));
+  const credentials = { username: "operator", password: randomUUID() };
+  const registered = await app.inject({ method: "POST", url: "/auth/register", payload: credentials });
+  assert.equal(registered.statusCode, 201, registered.body);
+  const login = await app.inject({ method: "POST", url: "/auth/login", payload: credentials });
+  assert.equal(login.statusCode, 200, login.body);
+  const cookies = { gridslot: login.cookies[0].value };
+  const rejected = await app.inject({ method: "POST", url: "/auth/login", payload: { ...credentials, password: randomUUID() } });
+  assert.equal(rejected.statusCode, 401);
+  const duplicateIds = await app.inject({ cookies,
+    method: "POST",
+    url: "/scenarios",
+    payload: { ...depot, vans: [depot.vans[0], depot.vans[0]] },
+  });
+  assert.equal(duplicateIds.statusCode, 422);
+
+  const created = await app.inject({ cookies, method: "POST", url: "/scenarios", payload: depot });
   assert.equal(created.statusCode, 201, created.body);
   const stored = created.json<StoredScenario>();
   assert.deepEqual(stored.scenario, depot);
   const scenarioUrl = `/scenarios/${stored.id}`;
   const revisionsUrl = `${scenarioUrl}/revisions`;
   assert.equal(created.headers.location, scenarioUrl);
-  assert.deepEqual((await app.inject({ url: revisionsUrl })).json(), []);
-  assert.equal((await app.inject({ url: `${revisionsUrl}/1` })).statusCode, 404);
-  assert.equal((await app.inject({ url: `/scenarios/${randomUUID()}` })).statusCode, 404);
+  assert.deepEqual((await app.inject({ cookies, url: revisionsUrl })).json(), []);
+  assert.equal((await app.inject({ cookies, url: `${revisionsUrl}/1` })).statusCode, 404);
+  assert.equal((await app.inject({ cookies, url: `/scenarios/${randomUUID()}` })).statusCode, 404);
 
-  const initial = await app.inject({
+  const initial = await app.inject({ cookies,
     method: "POST", url: revisionsUrl, payload: { policy: "arrival-order" },
   });
   assert.equal(initial.statusCode, 201, initial.body);
@@ -105,7 +117,7 @@ test("persists scenario snapshots, charging history, and one winning revision pe
     completedPlan: confirmed,
     disruption: { type: "late-arrival", vanId: "second", arrivalSlot: 2 },
   };
-  const late = await app.inject({ method: "POST", url: revisionsUrl, payload: lateRequest });
+  const late = await app.inject({ cookies, method: "POST", url: revisionsUrl, payload: lateRequest });
   assert.equal(late.statusCode, 201, late.body);
   const second = late.json<PlanRevision>();
   assert.equal(second.parentRevision, 1);
@@ -119,19 +131,19 @@ test("persists scenario snapshots, charging history, and one winning revision pe
     completedPlan: second.plan.filter(({ slot }) => slot < 3),
     disruption: { type: "charger-outage", chargerId: "fast", unavailableSlots: [3] },
   };
-  const stale = await app.inject({ method: "POST", url: revisionsUrl, payload: lateRequest });
+  const stale = await app.inject({ cookies, method: "POST", url: revisionsUrl, payload: lateRequest });
   assert.equal(stale.statusCode, 409);
-  const droppedHistory = await app.inject({
+  const droppedHistory = await app.inject({ cookies,
     method: "POST", url: revisionsUrl, payload: { ...outage, completedPlan: [] },
   });
   assert.equal(droppedHistory.statusCode, 422);
-  const invalidHistory = await app.inject({
+  const invalidHistory = await app.inject({ cookies,
     method: "POST",
     url: revisionsUrl,
     payload: { ...outage, completedPlan: [...outage.completedPlan, { slot: 3, vanId: "second", chargerId: "backup" }] },
   });
   assert.equal(invalidHistory.statusCode, 422);
-  const retroactiveOutage = await app.inject({
+  const retroactiveOutage = await app.inject({ cookies,
     method: "POST", url: revisionsUrl, payload: {
       ...outage, disruption: { ...outage.disruption, unavailableSlots: [2] },
     },
@@ -139,8 +151,8 @@ test("persists scenario snapshots, charging history, and one winning revision pe
   assert.equal(retroactiveOutage.statusCode, 422);
 
   const attempts = await Promise.all([
-    app.inject({ method: "POST", url: revisionsUrl, payload: outage }),
-    app.inject({ method: "POST", url: revisionsUrl, payload: outage }),
+    app.inject({ cookies, method: "POST", url: revisionsUrl, payload: outage }),
+    app.inject({ cookies, method: "POST", url: revisionsUrl, payload: outage }),
   ]);
   assert.deepEqual(attempts.map(({ statusCode }) => statusCode).sort(), [201, 409]);
   const third = attempts.find(({ statusCode }) => statusCode === 201)!.json<PlanRevision>();
@@ -154,12 +166,32 @@ test("persists scenario snapshots, charging history, and one winning revision pe
   pool = new pg.Pool(options);
   app = buildApi(pool);
 
-  assert.deepEqual((await app.inject({ url: scenarioUrl })).json(), stored);
-  assert.deepEqual((await app.inject({ url: revisionsUrl })).json(), [first, second, third]);
+  assert.deepEqual((await app.inject({ cookies, url: scenarioUrl })).json(), stored);
+  assert.deepEqual((await app.inject({ cookies, url: revisionsUrl })).json(), [first, second, third]);
   for (const revision of [first, second, third]) {
-    const loaded = (await app.inject({ url: `${revisionsUrl}/${revision.revision}` })).json<PlanRevision>();
+    const loaded = (await app.inject({ cookies, url: `${revisionsUrl}/${revision.revision}` })).json<PlanRevision>();
     assert.deepEqual(loaded, revision);
     assert.deepEqual(validateChargingPlan(loaded.scenario, loaded.plan), []);
     assert.deepEqual(simulateCharging(loaded.scenario, loaded.plan), loaded.results);
   }
+
+  const other = await app.inject({ method: "POST", url: "/auth/register", payload: { username: "another", password: randomUUID() } });
+  assert.equal(other.statusCode, 201, other.body);
+  const otherCookies = { gridslot: other.cookies[0].value };
+  assert.equal(login.cookies[0].httpOnly, true);
+  assert.equal(login.cookies[0].sameSite, "Strict");
+  assert.equal((await app.inject({ cookies, url: "/auth/me" })).json().username, "operator");
+  const crossOrigin = await app.inject({
+    cookies, method: "POST", url: "/auth/logout", headers: { origin: "https://unrelated.example" },
+  });
+  assert.equal(crossOrigin.statusCode, 403);
+  for (const url of [scenarioUrl, revisionsUrl, revisionsUrl + "/1"]) {
+    assert.equal((await app.inject({ cookies: otherCookies, url })).statusCode, 404);
+  }
+  assert.equal((await app.inject({ method: "POST", url: revisionsUrl, cookies: otherCookies, payload: lateRequest })).statusCode, 404);
+  assert.deepEqual((await app.inject({ cookies: otherCookies, url: "/scenarios" })).json(), []);
+  assert.equal((await app.inject({ cookies, method: "POST", url: "/auth/logout" })).statusCode, 204);
+  assert.equal((await app.inject({ cookies, url: scenarioUrl })).statusCode, 401);
+  await pool.query("UPDATE account_sessions SET expires_at = now() - interval '1 second'");
+  assert.equal((await app.inject({ cookies: otherCookies, url: "/scenarios" })).statusCode, 401);
 });

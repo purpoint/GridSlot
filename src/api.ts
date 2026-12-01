@@ -1,3 +1,5 @@
+import { installAuth } from "./auth.js";
+import { registerWorkspace } from "./workspace.js";
 import Fastify from "fastify";
 import type { Pool } from "pg";
 import { isDeepStrictEqual } from "node:util";
@@ -117,54 +119,60 @@ export function buildApi(pool: Pool) {
   const store = new PostgresStore(pool);
   const app = Fastify({ ajv: { customOptions: { coerceTypes: false, removeAdditional: false } } });
 
-  app.post<{ Body: Scenario }>("/scenarios", { schema: { body: scenarioBody } }, async ({ body }, reply) => {
-    const vanIds = new Set(body.vans.map(({ id }) => id));
-    const chargerIds = new Set(body.chargers.map(({ id }) => id));
-    if (vanIds.size !== body.vans.length || chargerIds.size !== body.chargers.length) {
-      return reply.code(422).send({ message: "Van and charger IDs must be unique within their resource type" });
-    }
-    const stored = await store.createScenario(body);
-    return reply.code(201).header("location", `/scenarios/${stored.id}`).send(stored);
-  });
+  const requireAccount = installAuth(app, pool);
+  registerWorkspace(app);
+  app.register(async (app) => {
+    app.addHook("preHandler", requireAccount);
+    app.get("/scenarios", async ({ accountId }) => store.listScenarios(accountId));
+    app.post<{ Body: Scenario }>("/scenarios", { schema: { body: scenarioBody } }, async ({ body, accountId }, reply) => {
+      const vanIds = new Set(body.vans.map(({ id }) => id));
+      const chargerIds = new Set(body.chargers.map(({ id }) => id));
+      if (vanIds.size !== body.vans.length || chargerIds.size !== body.chargers.length) {
+        return reply.code(422).send({ message: "Van and charger IDs must be unique within their resource type" });
+      }
+      const stored = await store.createScenario(body, accountId);
+      return reply.code(201).header("location", `/scenarios/${stored.id}`).send(stored);
+    });
 
-  app.get<{ Params: ScenarioParams }>("/scenarios/:scenarioId", { schema: { params: scenarioParams } }, async ({ params }, reply) => {
-    return await store.getScenario(params.scenarioId) ?? reply.code(404).send({ message: "Scenario not found" });
-  });
+    app.get<{ Params: ScenarioParams }>("/scenarios/:scenarioId", { schema: { params: scenarioParams } }, async ({ params, accountId }, reply) => {
+      return await store.getScenario(params.scenarioId, accountId) ?? reply.code(404).send({ message: "Scenario not found" });
+    });
 
-  app.get<{ Params: ScenarioParams }>("/scenarios/:scenarioId/revisions", {
-    schema: { params: scenarioParams },
-  }, async ({ params }, reply) => {
-    if (await store.getScenario(params.scenarioId) === undefined) {
-      return reply.code(404).send({ message: "Scenario not found" });
-    }
-    return store.listRevisions(params.scenarioId);
-  });
+    app.get<{ Params: ScenarioParams }>("/scenarios/:scenarioId/revisions", {
+      schema: { params: scenarioParams },
+    }, async ({ params, accountId }, reply) => {
+      if (await store.getScenario(params.scenarioId, accountId) === undefined) {
+        return reply.code(404).send({ message: "Scenario not found" });
+      }
+      return store.listRevisions(params.scenarioId);
+    });
 
-  app.get<{ Params: ScenarioParams & { revision: string } }>("/scenarios/:scenarioId/revisions/:revision", {
-    schema: { params: revisionParams },
-  }, async ({ params }, reply) => {
-    return await store.getRevision(params.scenarioId, Number(params.revision)) ??
-      reply.code(404).send({ message: "Plan revision not found" });
-  });
+    app.get<{ Params: ScenarioParams & { revision: string } }>("/scenarios/:scenarioId/revisions/:revision", {
+      schema: { params: revisionParams },
+    }, async ({ params, accountId }, reply) => {
+      return await store.getRevision(params.scenarioId, Number(params.revision), accountId) ??
+        reply.code(404).send({ message: "Plan revision not found" });
+    });
 
-  app.post<{ Params: ScenarioParams; Body: RevisionRequest }>("/scenarios/:scenarioId/revisions", {
-    schema: { params: scenarioParams, body: revisionBody },
-  }, async ({ params, body }, reply) => {
-    const stored = await store.getScenario(params.scenarioId);
-    if (stored === undefined) {
-      return reply.code(404).send({ message: "Scenario not found" });
-    }
-    const previous = await store.latestRevision(stored.id);
-    const parent = "parentRevision" in body ? body.parentRevision : undefined;
-    if (parent !== previous?.revision) {
-      return reply.code(409).send({ message: "A revision must build on the current head, or initialize an empty plan history" });
-    }
+    app.post<{ Params: ScenarioParams; Body: RevisionRequest }>("/scenarios/:scenarioId/revisions", {
+      schema: { params: scenarioParams, body: revisionBody },
+    }, async ({ params, body, accountId }, reply) => {
+      const stored = await store.getScenario(params.scenarioId, accountId);
+      if (stored === undefined) {
+        return reply.code(404).send({ message: "Scenario not found" });
+      }
+      const previous = await store.latestRevision(stored.id);
+      const parent = "parentRevision" in body ? body.parentRevision : undefined;
+      if (parent !== previous?.revision) {
+        return reply.code(409).send({ message: "A revision must build on the current head, or initialize an empty plan history" });
+      }
 
-    const revision = buildRevision(stored.id, stored.scenario, previous, body);
-    if (!await store.appendRevision(revision)) {
-      return reply.code(409).send({ message: "The plan was revised concurrently" });
-    }
-    return reply.code(201).header("location", `/scenarios/${stored.id}/revisions/${revision.revision}`).send(revision);
+      const revision = buildRevision(stored.id, stored.scenario, previous, body);
+      if (!await store.appendRevision(revision)) {
+        return reply.code(409).send({ message: "The plan was revised concurrently" });
+      }
+      return reply.code(201).header("location", `/scenarios/${stored.id}/revisions/${revision.revision}`).send(revision);
+    });
   });
 
   return app;
