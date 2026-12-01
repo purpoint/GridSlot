@@ -2,6 +2,24 @@
 
 A simulator for charging delivery vans before their departure deadlines while respecting the depot's power limit. It compares charging policies and replans when chargers fail or vans arrive late.
 
+## Run milestone 1
+
+With Node.js 22 or later, run the following commands from the repository root.
+
+```sh
+npm ci
+npm run demo
+npm test
+npm run typecheck
+```
+
+The demo in `src/demo.ts` supplies a scenario and a charging plan. It validates the plan, then prints the delivered energy and departure target outcome for each van. Edit the scenario and plan in that file to try a different input.
+
+- Slots are zero-based and 15 minutes long. A van can charge in its arrival slot and every slot up to its departure slot, which is excluded. A charger can declare unavailable slots.
+- Each assignment runs one charger at its rated power for the entire slot. The depot limit applies to the combined assigned power in each slot. Power is measured in integer watts and energy in integer watt-minutes. One kWh equals 60,000 watt-minutes.
+- The scenario uses unique IDs within each resource type, nonnegative integer slots, energy requirements and depot limits, and positive integer charger ratings. Scenario values and their power and energy totals must fit in JavaScript's safe integer range.
+- Call `validateChargingPlan` before passing a plan to `simulateCharging`. The validator checks whether assignments are feasible. The simulator credits all assigned energy and considers a target met when the delivered energy is at least the requirement.
+
 ## Milestones
 
 1. Build a deterministic TypeScript simulator and an independent schedule validator. Add a runnable example and tests for a valid plan, depot power breaches, double bookings, and charging outside a van's availability window.
