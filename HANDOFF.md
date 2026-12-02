@@ -105,3 +105,7 @@ All 24 tests passed against isolated PostgreSQL, including the saved scenario's 
 The owner can create a stable share link from a saved depot. A separate public GET route loads that single scenario into the same interactive blueprint. Existing depots start private. Migration 003 adds a unique share ID, and concurrent share requests for a depot return the same link.
 
 All 24 tests passed with PostgreSQL. Coverage includes anonymous blueprint reads, owner-only link creation, concurrent requests, and the absence of a write route on the shared data endpoint. The type check, browser script syntax check, and diff check passed. On Render, the owner created a link for the existing recruiter depot. Requests without cookies loaded the HTML and the correct 80-van, 20-charger scenario. The public blueprint showed Read only and moving the timeline to slot 21 showed 78 vans in the yard. Repeat these checks when changing share permissions.
+
+## GitHub project listing
+
+The repository About section links to the shared depot and describes the scheduling comparison. The README links to both the saved depot and the outage walkthrough. GitHub returned the configured homepage and description, and the shared data endpoint returned the expected 80 vans and 20 chargers without sign-in. If the featured depot changes, update both the About website and the README link.
