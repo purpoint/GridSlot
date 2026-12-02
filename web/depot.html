@@ -9,8 +9,14 @@
   <script defer src="/depot.js"></script>
 </head>
 <body><main>
-  <header><b>▦ &nbsp;GridSlot</b><span>DEPOT SCHEMATIC</span><a href="/account">← My workspace</a></header>
-  <div class="intro"><div><h1>Saved depot</h1><p id="reference">Loading depot…</p></div></div>
+  <header><b>▦ &nbsp;GridSlot</b><span>DEPOT SCHEMATIC</span><a id="workspaceLink" href="/account">← My workspace</a></header>
+  <div class="intro"><div><h1>Saved depot</h1><p id="reference">Loading depot…</p></div>
+    <div id="sharing" hidden>
+      <button id="shareButton" type="button">Share read-only link</button>
+      <a id="publicLink" hidden>Open shared blueprint ↗</a>
+      <small id="shareStatus" role="status"></small>
+    </div>
+  </div>
   <div id="sheet" hidden>
     <dl class="metrics">
       <div><dt>Fleet</dt><dd><b id="fleet"></b> vans</dd></div>

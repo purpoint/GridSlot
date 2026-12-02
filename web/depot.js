@@ -104,13 +104,50 @@ function renderDepot({ id, scenario }) {
 
 async function loadDepot() {
   const id = location.pathname.split("/").pop();
-  const response = await fetch("/scenarios/" + encodeURIComponent(id), {
+  const shared = location.pathname.startsWith("/share/");
+  if (shared) {
+    document.title = "GridSlot | Shared depot";
+    document.querySelector("h1").textContent = "Shared depot";
+    el("workspaceLink").textContent = "Public dashboard ↗";
+    el("workspaceLink").href = "https://purpoint.github.io/GridSlot/";
+  }
+  const endpoint = shared ? "/share/" + encodeURIComponent(id) + "/data" : "/scenarios/" + encodeURIComponent(id);
+  const response = await fetch(endpoint, {
+    credentials: shared ? "omit" : "same-origin",
     headers: { Accept: "application/json" }, cache: "no-store"
   });
   if (response.status === 401) throw new Error("Sign in through My workspace to open this depot.");
-  if (response.status === 404 || response.status === 400) throw new Error("This depot is unavailable in your workspace.");
+  if (response.status === 404 || response.status === 400) throw new Error(shared ? "This share link is unavailable." : "This depot is unavailable in your workspace.");
   if (!response.ok) throw new Error("The depot could not be loaded. Reload to try again.");
   renderDepot(await response.json());
+  if (shared) {
+    el("reference").textContent += " · Read only";
+    return;
+  }
+  el("sharing").hidden = false;
+  el("shareButton").onclick = async () => {
+    const button = el("shareButton");
+    button.disabled = true;
+    try {
+      const share = await fetch(endpoint + "/share", { method: "POST" });
+      if (!share.ok) throw new Error(share.status === 401 ? "Sign in again to share this depot." : "Could not create the link. Try again.");
+      const { path } = await share.json();
+      const link = el("publicLink");
+      link.href = path;
+      link.hidden = false;
+      button.textContent = "Copy link";
+      try {
+        await navigator.clipboard.writeText(link.href);
+        el("shareStatus").textContent = "Link copied. Anyone with it can view this depot.";
+      } catch {
+        el("shareStatus").textContent = "Copy the shared blueprint link to send it.";
+      }
+    } catch (error) {
+      el("shareStatus").textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
 }
 
 loadDepot().catch(error => { el("reference").textContent = error.message; });

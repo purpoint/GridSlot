@@ -99,3 +99,9 @@ The free web service can take about a minute to wake after inactivity. For futur
 The workspace now opens a private blueprint for each saved scenario. It reads the owner's stored vans, energy targets, charger ratings, outages, and shared power limit. The timeline starts at the earliest slot with peak fleet occupancy. Selecting a bay inspects its availability and filtering the manifest shows which vans are present. API clients can still retrieve the scenario as JSON.
 
 All 24 tests passed against isolated PostgreSQL, including the saved scenario's browser redirect and JSON response. The TypeScript, dashboard script syntax, and diff checks passed. The deployed workspace reopened an existing 80-van, 20-charger depot at slot 20. Moving to slot 21 and enabling In yard only displayed 78 matching rows. Selecting bay 09 showed its 22 kW rating and available status. Repeat this browser check after changes to saved-scenario navigation or slot handling.
+
+## Read-only sharing
+
+The owner can create a stable share link from a saved depot. A separate public GET route loads that single scenario into the same interactive blueprint. Existing depots start private. Migration 003 adds a unique share ID, and concurrent share requests for a depot return the same link.
+
+All 24 tests passed with PostgreSQL. Coverage includes anonymous blueprint reads, owner-only link creation, concurrent requests, and the absence of a write route on the shared data endpoint. The type check, browser script syntax check, and diff check passed. The deployment check is to create the link for the saved recruiter depot and load its data without cookies.

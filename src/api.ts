@@ -3,7 +3,7 @@ import { registerWorkspace } from "./workspace.js";
 import Fastify from "fastify";
 import type { Pool } from "pg";
 import { isDeepStrictEqual } from "node:util";
-import { revisionBody, revisionParams, scenarioBody, scenarioParams } from "./api-schema.js";
+import { revisionBody, revisionParams, scenarioBody, scenarioParams, shareParams } from "./api-schema.js";
 import { scheduleArrivalOrder } from "./arrival-order.js";
 import { scheduleDeadlineAware } from "./deadline-aware.js";
 import { PostgresStore, type ChargingPolicy, type PlanRevision } from "./postgres.js";
@@ -121,8 +121,22 @@ export function buildApi(pool: Pool) {
 
   const requireAccount = installAuth(app, pool);
   registerWorkspace(app);
+  app.get<{ Params: { shareId: string } }>("/share/:shareId/data", {
+    schema: { params: shareParams },
+  }, async ({ params }, reply) => {
+    reply.header("Cache-Control", "no-store");
+    return await store.getSharedScenario(params.shareId) ?? reply.code(404).send({ message: "Shared depot not found" });
+  });
   app.register(async (app) => {
     app.addHook("preHandler", requireAccount);
+    app.post<{ Params: ScenarioParams }>("/scenarios/:scenarioId/share", {
+      schema: { params: scenarioParams },
+    }, async ({ params, accountId }, reply) => {
+      const shareId = await store.shareScenario(params.scenarioId, accountId);
+      if (!shareId) return reply.code(404).send({ message: "Scenario not found" });
+      return { path: `/share/${shareId}` };
+    });
+
     app.get("/scenarios", async ({ accountId }) => store.listScenarios(accountId));
     app.post<{ Body: Scenario }>("/scenarios", { schema: { body: scenarioBody } }, async ({ body, accountId }, reply) => {
       const vanIds = new Set(body.vans.map(({ id }) => id));

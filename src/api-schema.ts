@@ -23,6 +23,7 @@ const charger = object({
 const assignment = object({ slot, chargerId: id, vanId: id });
 
 export const scenarioBody = object({ depotPowerLimitWatts: energy, vans: array(van), chargers: array(charger) });
+export const shareParams = object({ shareId: uuid });
 export const scenarioParams = object({ scenarioId: uuid });
 export const revisionParams = object({ scenarioId: uuid, revision: { type: "string", pattern: "^[1-9][0-9]{0,9}$" } });
 

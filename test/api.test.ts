@@ -75,6 +75,7 @@ test("persists scenario snapshots, charging history, and one winning revision pe
   await pool.query(migration);
 
   await pool.query(await readFile(new URL("../../db/002_accounts.sql", import.meta.url), "utf8"));
+  await pool.query(await readFile(new URL("../../db/003_depot_sharing.sql", import.meta.url), "utf8"));
   const credentials = { username: "operator", password: randomUUID() };
   const registered = await app.inject({ method: "POST", url: "/auth/register", payload: credentials });
   assert.equal(registered.statusCode, 201, registered.body);
@@ -103,6 +104,16 @@ test("persists scenario snapshots, charging history, and one winning revision pe
   assert.match(dashboard.headers["content-type"] as string, /text\/html/);
   const jsonRequest = await app.inject({ cookies, url: scenarioUrl, headers: { accept: "application/json" } });
   assert.deepEqual(jsonRequest.json(), stored);
+  const shareUrl = scenarioUrl + "/share";
+  assert.equal((await app.inject({ url: `/share/${stored.id}/data` })).statusCode, 404);
+  assert.equal((await app.inject({ method: "POST", url: shareUrl })).statusCode, 401);
+  const shareResults = await Promise.all([1, 2].map(() => app.inject({ method: "POST", url: shareUrl, cookies })));
+  for (const share of shareResults) assert.equal(share.statusCode, 200, share.body);
+  const sharePath = shareResults[0].json().path;
+  assert.equal(shareResults[1].json().path, sharePath);
+  assert.notEqual(sharePath, `/share/${stored.id}`);
+  assert.deepEqual((await app.inject({ url: sharePath + "/data" })).json(), stored);
+  assert.equal((await app.inject({ method: "POST", url: sharePath + "/data" })).statusCode, 404);
   const revisionsUrl = `${scenarioUrl}/revisions`;
   assert.equal(created.headers.location, scenarioUrl);
   assert.deepEqual((await app.inject({ cookies, url: revisionsUrl })).json(), []);
@@ -186,6 +197,7 @@ test("persists scenario snapshots, charging history, and one winning revision pe
   const other = await app.inject({ method: "POST", url: "/auth/register", payload: { username: "another", password: randomUUID() } });
   assert.equal(other.statusCode, 201, other.body);
   const otherCookies = { gridslot: other.cookies[0].value };
+  assert.equal((await app.inject({ method: "POST", url: shareUrl, cookies: otherCookies })).statusCode, 404);
   assert.equal(login.cookies[0].httpOnly, true);
   assert.equal(login.cookies[0].sameSite, "Strict");
   assert.equal((await app.inject({ cookies, url: "/auth/me" })).json().username, "operator");

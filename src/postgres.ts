@@ -43,6 +43,22 @@ export class PostgresStore {
     return rows[0];
   }
 
+  async shareScenario(id: string, ownerId: string): Promise<string | undefined> {
+    const { rows } = await this.pool.query<{ share_id: string }>(
+      `UPDATE scenarios SET share_id = COALESCE(share_id, $3)
+       WHERE id = $1 AND owner_id = $2 RETURNING share_id`,
+      [id, ownerId, randomUUID()],
+    );
+    return rows[0]?.share_id;
+  }
+
+  async getSharedScenario(shareId: string): Promise<StoredScenario | undefined> {
+    const { rows } = await this.pool.query<StoredScenario>(
+      "SELECT id, scenario FROM scenarios WHERE share_id = $1", [shareId],
+    );
+    return rows[0];
+  }
+
   async getRevision(id: string, revision: number, ownerId: string): Promise<PlanRevision | undefined> {
     const { rows } = await this.pool.query<{ snapshot: PlanRevision }>(
       "SELECT snapshot FROM plan_revisions JOIN scenarios ON id = scenario_id WHERE scenario_id = $1 AND revision = $2::bigint AND owner_id = $3",

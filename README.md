@@ -42,17 +42,17 @@ Use `npm run benchmark -- 43` to try another seed. To present offline, run `npm 
 
 ## Accounts and API
 
-Create a PostgreSQL database and set `DATABASE_URL` to its connection string. Apply both migrations and start Fastify.
+Create a PostgreSQL database and set `DATABASE_URL` to its connection string. Apply the migrations and start Fastify.
 
 ```sh
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/001_initial.sql -f db/002_accounts.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/001_initial.sql -f db/002_accounts.sql -f db/003_depot_sharing.sql
 npm run build
 npm start
 ```
 
-Open [the local workspace](http://127.0.0.1:3000/account) to create an account and save a depot. Open a saved depot to inspect charger availability and the van manifest at any 15-minute slot. The view opens at peak yard occupancy. Scenario and revision endpoints require a session and restrict access to the owning account. Passwords use salted scrypt hashes. Signing out revokes the session, and sessions expire after seven days.
+Open [the local workspace](http://127.0.0.1:3000/account) to create an account and save a depot. Open a saved depot to inspect charger availability and the van manifest at any 15-minute slot. The view opens at peak yard occupancy. Select **Share read-only link** to let anyone with the link explore that depot without an account. Repeating this action returns the same link. Scenario and revision endpoints require a session and restrict access to the owning account. Passwords use salted scrypt hashes. Signing out revokes the session, and sessions expire after seven days.
 
-To host the workspace, create a dedicated Neon PostgreSQL project and [deploy the GridSlot web service on Render](https://render.com/deploy?repo=https://github.com/purpoint/GridSlot). Supply the database's TLS connection string as the service's secret `DATABASE_URL`. The service applies both SQL migrations at startup and serves the dashboard and account workspace on the same origin.
+To host the workspace, create a dedicated Neon PostgreSQL project and [deploy the GridSlot web service on Render](https://render.com/deploy?repo=https://github.com/purpoint/GridSlot). Supply the database's TLS connection string as the service's secret `DATABASE_URL`. The service applies the SQL migrations at startup and serves the dashboard and account workspace on the same origin.
 
 <details>
 <summary>API routes, revision requests, and deployment</summary>

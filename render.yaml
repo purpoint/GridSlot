@@ -7,7 +7,7 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     startCommand: >-
       psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1
-      -f db/001_initial.sql -f db/002_accounts.sql && exec npm start
+      -f db/001_initial.sql -f db/002_accounts.sql -f db/003_depot_sharing.sql && exec npm start
     healthCheckPath: /account
     envVars:
       - key: NODE_VERSION
